@@ -234,16 +234,33 @@
         ctx.fillStyle = "#171717";
         ctx.fillRect(0, 0, W, H);
 
-        // Subtle outer border
+   // Subtle outer border
         ctx.strokeStyle = "rgba(241, 241, 241, 0.16)";
         ctx.lineWidth = 3;
         ctx.strokeRect(64, 64, W - 128, H - 128);
 
-        // Header eyebrow
-        ctx.fillStyle = "#b6b6b6";
-        ctx.font = '700 26px "Space Grotesk", sans-serif';
-        ctx.textBaseline = "alphabetic";
-        ctx.fillText(".TYPOMO  —  A LIVING POEM", padX, 175);
+        // Draw .typomo logo at top-left
+        try {
+          const logoImg = new Image();
+          logoImg.crossOrigin = "anonymous";
+          await new Promise((resolve, reject) => {
+            logoImg.onload = resolve;
+            logoImg.onerror = reject;
+            logoImg.src = "./typomo-logo.jpg"; // update filename if yours is .png or .svg
+          });
+          const logoH = 54;
+          const logoW = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * logoH);
+          ctx.drawImage(logoImg, padX, 126, logoW, logoH);
+        } catch (e) {
+          // Fallback text if logo image file is missing
+          ctx.fillStyle = "#f1f1f1";
+          ctx.font = '700 32px "Space Grotesk", sans-serif';
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText(".typomo", padX, 175);
+        }
+
+        
+
 
         // Group words into lines honoring explicit line breaks (nl) and wrapping overflow
         const lines = [];
@@ -326,7 +343,7 @@
           month: "short",
           day: "numeric"
         });
-        const footerLeft = sharedFont ? `Typeface: ${sharedFont}` : "Variable & Expressive Typography";
+        const footerLeft = sharedFont ? `Typeface: ${sharedFont}` : "";
         ctx.fillText(footerLeft, padX, H - 135);
         ctx.textAlign = "right";
         ctx.fillText(dateLabel, W - padX, H - 135);
