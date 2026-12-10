@@ -3,11 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>.typomo — Keepsake</title>
+    <title>.typomo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,100..900;1,9..144,0..100,0..1,100..900&family=IM+Fell+English:ital@0;1&family=Recursive:ital,CASL,MONO,slnt,wght@0,0..1,0..1,-15..0,300..900;1,0..1,0..1,-15..0,300..900&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&family=Space+Grotesk:wght@300..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,SOFT,WONK,opsz,wght@0,0..100,0..1,9..144,100..900;1,0..100,0..1,9..144,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Recursive:CASL,MONO,slnt,wght@0..1,0..1,-15..0,300..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -31,26 +51,31 @@
         background: linear-gradient(145deg, rgb(37 37 37 / 96%), rgb(19 19 19 / 97%));
         text-align: center;
       }
-      .eyebrow {
-        margin: 0;
-        color: #b6b6b6;
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.16em;
+      .brand-header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .brand-logo {
+        height: 36px;
+        width: auto;
+        display: block;
+        object-fit: contain;
       }
       h1 {
-        margin: 12px 0 20px;
+        margin: 8px 0 22px;
         font-family: "Fraunces", serif;
         font-size: 1.8rem;
         font-weight: 400;
       }
       .poem-preview {
-        padding: 24px 18px;
+        padding: 26px 20px;
         margin-bottom: 22px;
         border-radius: 12px;
         background: #111111;
         border: 1px solid rgb(255 255 255 / 12%);
-        line-height: 1.5;
+        line-height: 1.55;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
@@ -66,16 +91,17 @@
         flex-direction: column;
         gap: 10px;
       }
-      button, a.btn {
+      button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 44px;
+        width: 100%;
+        min-height: 46px;
         padding: 0 18px;
         border-radius: 8px;
-        font-size: 0.9rem;
+        font-family: "Space Grotesk", system-ui, sans-serif;
+        font-size: 0.95rem;
         font-weight: 600;
-        text-decoration: none;
         cursor: pointer;
         border: none;
       }
@@ -83,28 +109,40 @@
         background: linear-gradient(110deg, #f4f4f4, #c4c4c4 72%, #969696);
         color: #1c1c1c;
       }
-      .secondary {
-        background: transparent;
-        color: #f1f1f1;
-        border: 1px solid rgb(241 241 241 / 38%);
+      .primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
       }
     </style>
   </head>
   <body>
     <main class="card">
-      <p class="eyebrow">.typomo · KEEPSAKE</p>
+      <div id="brand-header" class="brand-header">
+        <img id="landing-logo" class="brand-logo" src="./typomo-logo.jpg" alt=".typomo" />
+      </div>
       <h1>Your Living Poem</h1>
       <div id="poem-preview" class="poem-preview"></div>
       <div class="actions">
         <button id="download-pdf" class="primary" type="button">Download Poem (PDF)</button>
-        <a id="download-font" class="btn secondary" hidden target="_blank" rel="noopener">Download Font (only if the whole poem has the same font)</a>
-        <p id="font-condition-note" style="margin: 2px 0 0; font-size: 0.78rem; color: #b6b6b6;">
-          Font download available only if the whole poem has the same font.
-        </p>
       </div>
     </main>
 
     <script>
+      // Automatic logo extension fallback (.jpg -> .png -> .svg)
+      (function setupLandingLogo() {
+        const img = document.getElementById("landing-logo");
+        if (!img) return;
+        const fallbacks = ["./typomo-logo.png", "./typomo-logo.svg"];
+        let idx = 0;
+        img.addEventListener("error", () => {
+          if (idx < fallbacks.length) {
+            img.src = fallbacks[idx++];
+          } else {
+            img.style.display = "none";
+          }
+        });
+      })();
+
       const FONT_META = {
         "Fraunces": { fallback: "serif", minW: 100, maxW: 900 },
         "Recursive": { fallback: "sans-serif", minW: 300, maxW: 900 },
@@ -129,13 +167,13 @@
       function variationSettingsFor(item, weight) {
         switch (item.font) {
           case "Fraunces":
-            return `"wght" ${weight}, "opsz" 72, "SOFT" 50, "WONK" 1`;
+            return `"SOFT" 50, "WONK" 1, "opsz" 72, "wght" ${weight}`;
           case "Recursive":
-            return `"wght" ${weight}, "slnt" ${item.slant || 0}`;
+            return `"CASL" 0.5, "MONO" 0, "slnt" ${item.slant || 0}, "wght" ${weight}`;
           case "Roboto Flex":
-            return `"wght" ${weight}, "wdth" ${item.width || 100}, "slnt" ${item.slant || 0}`;
+            return `"opsz" 36, "slnt" ${item.slant || 0}, "wdth" ${item.width || 100}, "wght" ${weight}`;
           case "Bodoni Moda":
-            return `"wght" ${weight}, "opsz" 48`;
+            return `"opsz" 48, "wght" ${weight}`;
           case "Space Grotesk":
             return `"wght" ${weight}`;
           default:
@@ -196,25 +234,37 @@
         preview.appendChild(span);
       }
 
-      // Show font download ONLY if all words share the same font
-      const fontBtn = document.getElementById("download-font");
-      const fontNote = document.getElementById("font-condition-note");
-      if (payload.font) {
-        const slug = payload.font.replace(/\s+/g, "+");
-        fontBtn.hidden = false;
-        fontBtn.textContent = `Download Font: ${payload.font} (only if the whole poem has the same font)`;
-        fontBtn.href = `https://fonts.google.com/specimen/${slug}`;
-        if (fontNote) fontNote.hidden = true;
-      }
-
       async function preloadAllPoemFonts(words) {
         if (!document.fonts) return;
-        const loads = words.map((item) => {
+
+        // Force-load every exact family + weight + style used in the poem
+        const fontRequests = new Set();
+        for (const item of words) {
           const spec = resolveFontSpec(item.font, item.weight, item.slant);
-          return document.fonts.load(`${spec.italic} ${spec.weight} 48px "${spec.family}"`);
-        });
-        await Promise.allSettled(loads);
+          fontRequests.add(`${spec.italic} ${spec.weight} 48px "${spec.family}"`);
+          fontRequests.add(`normal 400 48px "${spec.family}"`);
+        }
+        fontRequests.add('400 24px "Space Grotesk"');
+
+        // Offscreen DOM warm-up forces mobile browsers (iOS Safari) to download variable fonts immediately
+        const warmup = document.createElement("div");
+        warmup.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;";
+        for (const item of words) {
+          const spec = resolveFontSpec(item.font, item.weight, item.slant);
+          const s = document.createElement("span");
+          s.textContent = item.text;
+          s.style.fontFamily = `"${spec.family}", ${spec.fallback}`;
+          s.style.fontWeight = String(spec.weight);
+          s.style.fontStyle = spec.italic;
+          s.style.fontVariationSettings = variationSettingsFor(item, spec.weight);
+          warmup.appendChild(s);
+        }
+        document.body.appendChild(warmup);
+
+        await Promise.allSettled([...fontRequests].map((req) => document.fonts.load(req)));
         await document.fonts.ready;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        warmup.remove();
       }
 
       async function loadLogoImage() {
@@ -236,7 +286,7 @@
         return null;
       }
 
-      async function renderPoemPosterCanvas(words, sharedFont) {
+      async function renderPoemPosterCanvas(words) {
         const [_, logoImg] = await Promise.all([
           preloadAllPoemFonts(words),
           loadLogoImage()
@@ -261,37 +311,29 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(64, 64, W - 128, H - 128);
 
-        // Top-left .typomo logo + subtitle
+        // Top-left logo ONLY (no "typomo" text)
         if (logoImg) {
-          const logoH = 56;
+          const logoH = 58;
           const logoW = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * logoH);
-          ctx.drawImage(logoImg, padX, 128, logoW, logoH);
-          ctx.fillStyle = "#b6b6b6";
-          ctx.font = '700 22px "Space Grotesk", sans-serif';
-          ctx.textBaseline = "middle";
-          ctx.fillText("—  A LIVING POEM", padX + logoW + 24, 128 + logoH / 2);
-        } else {
-          ctx.fillStyle = "#b6b6b6";
-          ctx.font = '700 26px "Space Grotesk", sans-serif';
-          ctx.textBaseline = "alphabetic";
-          ctx.fillText(".TYPOMO  —  A LIVING POEM", padX, 175);
+          ctx.drawImage(logoImg, padX, 126, logoW, logoH);
         }
 
-        // Group words into lines honoring explicit line breaks (nl) and wrapping overflow
+        // Group words into smooth, easily readable lines honoring line breaks (nl) and wrapping overflow
         const lines = [];
         let currentLine = [];
         let currentLineWidth = 0;
 
         for (const item of words) {
           const spec = resolveFontSpec(item.font, item.weight, item.slant);
-          const pxSize = Math.round(item.size * 1.65);
+          const pxSize = Math.round(item.size * 1.6);
           canvas.style.fontVariationSettings = variationSettingsFor(item, spec.weight);
           ctx.font = `${spec.italic} ${spec.weight} ${pxSize}px "${spec.family}", ${spec.fallback}`;
           const rawW = ctx.measureText(item.text).width;
           const trackingPx = Math.max(0, item.tracking) * pxSize * Math.max(0, item.text.length - 1);
-          const effectiveScaleX = item.scaleX * (item.width ? item.width / 100 : 1);
-          const scaledW = (rawW + trackingPx) * Math.max(0.75, effectiveScaleX);
-          const gap = Math.round(pxSize * 0.36);
+          const clampedScaleX = Math.max(0.82, Math.min(1.22, item.scaleX * (item.width ? item.width / 100 : 1)));
+          const clampedScaleY = Math.max(0.85, Math.min(1.22, item.scaleY));
+          const scaledW = (rawW + trackingPx) * clampedScaleX;
+          const gap = Math.round(pxSize * 0.38);
 
           if ((item.nl && currentLine.length > 0) || (currentLine.length > 0 && currentLineWidth + gap + scaledW > maxW)) {
             lines.push(currentLine);
@@ -299,14 +341,24 @@
             currentLineWidth = 0;
           }
 
-          currentLine.push({ ...item, spec, pxSize, rawW, trackingPx, scaledW, gap, effectiveScaleX });
+          currentLine.push({
+            ...item,
+            spec,
+            pxSize,
+            rawW,
+            trackingPx,
+            scaledW,
+            gap,
+            clampedScaleX,
+            clampedScaleY
+          });
           currentLineWidth += (currentLine.length > 1 ? gap : 0) + scaledW;
         }
         if (currentLine.length > 0) lines.push(currentLine);
 
-        // Auto-fit vertical scale if poem has many lines
-        const baseLineAdvance = 118;
-        const availableH = H - 520;
+        // Smooth, balanced vertical rhythm across the A4 page
+        const baseLineAdvance = 124;
+        const availableH = H - 540;
         const totalNeededH = Math.max(1, lines.length) * baseLineAdvance;
         const fitScale = Math.min(1, availableH / totalNeededH);
         const lineAdvance = Math.round(baseLineAdvance * fitScale);
@@ -329,9 +381,10 @@
             const centerX = cursorX + wordW / 2;
             const centerY = cursorY;
             ctx.translate(centerX, centerY);
-            if (w.rotation) ctx.rotate((w.rotation * Math.PI) / 180);
-            if (w.skew) ctx.transform(1, 0, Math.tan((w.skew * Math.PI) / 180), 1, 0, 0);
-            ctx.scale(w.effectiveScaleX, w.scaleY);
+            // Keep subtle expressiveness while preserving clean readability
+            if (w.rotation) ctx.rotate((Math.max(-4, Math.min(4, w.rotation)) * Math.PI) / 180);
+            if (w.skew) ctx.transform(1, 0, Math.tan((Math.max(-8, Math.min(8, w.skew)) * Math.PI) / 180), 1, 0, 0);
+            ctx.scale(w.clampedScaleX, w.clampedScaleY);
 
             ctx.fillStyle = "#f1f1f1";
             ctx.textAlign = "center";
@@ -340,7 +393,7 @@
 
             if (w.stroke > 0.2) {
               ctx.strokeStyle = "#f1f1f1";
-              ctx.lineWidth = Math.max(1, w.stroke * 0.9 * fitScale);
+              ctx.lineWidth = Math.max(1, Math.min(2.2, w.stroke * 0.8) * fitScale);
               ctx.strokeText(w.text, 0, 0);
             }
             ctx.restore();
@@ -350,18 +403,15 @@
           cursorY += lineAdvance;
         }
 
-        // Footer metadata
+        // Bottom-right date only (no "Variable & Expressive Typography" text)
         ctx.fillStyle = "#8f8f8f";
         ctx.font = '400 24px "Space Grotesk", sans-serif';
-        ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
         const dateLabel = new Date().toLocaleDateString(undefined, {
           year: "numeric",
           month: "short",
           day: "numeric"
         });
-        const footerLeft = sharedFont ? `Typeface: ${sharedFont}` : "Variable & Expressive Typography";
-        ctx.fillText(footerLeft, padX, H - 135);
         ctx.textAlign = "right";
         ctx.fillText(dateLabel, W - padX, H - 135);
 
@@ -376,7 +426,7 @@
         btn.textContent = "Rendering typography…";
 
         try {
-          const posterCanvas = await renderPoemPosterCanvas(normalizedWords, payload.font);
+          const posterCanvas = await renderPoemPosterCanvas(normalizedWords);
           const imgData = posterCanvas.toDataURL("image/png");
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
