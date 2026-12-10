@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,100..900;1,6..96,100..900&family=Bungee&family=Cinzel:wght@400;700&family=Climate+Crisis&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,100..900;1,9..144,0..100,0..1,100..900&family=Henny+Penny&family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Kablammo&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Recursive:ital,CASL,MONO,slnt,wght@0,0..1,0..1,-15..0,300..900;1,0..1,0..1,-15..0,300..900&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&family=Rubik+Glitch&family=Space+Grotesk:wght@300..700&family=Syne:wght@400;700&family=UnifrakturCook:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,100..900;1,9..144,0..100,0..1,100..900&family=IM+Fell+English:ital@0;1&family=Recursive:ital,CASL,MONO,slnt,wght@0,0..1,0..1,-15..0,300..900;1,0..1,0..1,-15..0,300..900&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&family=Space+Grotesk:wght@300..700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -105,6 +105,44 @@
     </main>
 
     <script>
+      const FONT_META = {
+        "Fraunces": { fallback: "serif", minW: 100, maxW: 900 },
+        "Recursive": { fallback: "sans-serif", minW: 300, maxW: 900 },
+        "Roboto Flex": { fallback: "sans-serif", minW: 100, maxW: 1000 },
+        "Bodoni Moda": { fallback: "serif", minW: 400, maxW: 900 },
+        "IM Fell English": { fallback: "serif", minW: 400, maxW: 400 },
+        "Space Grotesk": { fallback: "sans-serif", minW: 300, maxW: 700 }
+      };
+
+      function resolveFontSpec(family, rawWeight, slant) {
+        const meta = FONT_META[family] || { fallback: "sans-serif", minW: 100, maxW: 900 };
+        const weight = Math.max(meta.minW, Math.min(meta.maxW, Math.round(rawWeight || 420)));
+        const italic = (slant || 0) < -3 ? "italic" : "normal";
+        return {
+          family,
+          fallback: meta.fallback,
+          weight,
+          italic
+        };
+      }
+
+      function variationSettingsFor(item, weight) {
+        switch (item.font) {
+          case "Fraunces":
+            return `"wght" ${weight}, "opsz" 72, "SOFT" 50, "WONK" 1`;
+          case "Recursive":
+            return `"wght" ${weight}, "slnt" ${item.slant || 0}`;
+          case "Roboto Flex":
+            return `"wght" ${weight}, "wdth" ${item.width || 100}, "slnt" ${item.slant || 0}`;
+          case "Bodoni Moda":
+            return `"wght" ${weight}, "opsz" 48`;
+          case "Space Grotesk":
+            return `"wght" ${weight}`;
+          default:
+            return "normal";
+        }
+      }
+
       const hash = window.location.hash.replace(/^#d=/, "");
       let payload = { words: [], font: null };
       try {
@@ -142,12 +180,14 @@
           br.className = "line-break";
           preview.appendChild(br);
         }
+        const spec = resolveFontSpec(item.font, item.weight, item.slant);
         const span = document.createElement("span");
         span.textContent = item.text;
-        span.style.fontFamily = `'${item.font}', sans-serif`;
-        span.style.fontWeight = item.weight;
-        span.style.fontStyle = item.slant < -3 ? "italic" : "normal";
+        span.style.fontFamily = `"${spec.family}", ${spec.fallback}`;
+        span.style.fontWeight = String(spec.weight);
+        span.style.fontStyle = spec.italic;
         span.style.fontStretch = `${item.width}%`;
+        span.style.fontVariationSettings = variationSettingsFor(item, spec.weight);
         span.style.letterSpacing = `${item.tracking}em`;
         span.style.fontSize = `${Math.min(34, Math.max(18, Math.round(item.size * 0.72)))}px`;
         if (item.stroke > 0) {
@@ -167,20 +207,18 @@
         if (fontNote) fontNote.hidden = true;
       }
 
-      function loadLogoImage(src) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = src;
+      async function preloadAllPoemFonts(words) {
+        if (!document.fonts) return;
+        const loads = words.map((item) => {
+          const spec = resolveFontSpec(item.font, item.weight, item.slant);
+          return document.fonts.load(`${spec.italic} ${spec.weight} 48px "${spec.family}"`);
         });
+        await Promise.allSettled(loads);
+        await document.fonts.ready;
       }
 
       async function renderPoemPosterCanvas(words, sharedFont) {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-        const logoImg = await loadLogoImage("./typomo-logo.jpg");
+        await preloadAllPoemFonts(words);
 
         // High-res A4 aspect ratio (210mm x 297mm -> 1680 x 2376 px)
         const W = 1680;
@@ -201,20 +239,11 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(64, 64, W - 128, H - 128);
 
-        // Top-left logo inside a thin rectangle (replaces typed-out name)
-        if (logoImg && logoImg.naturalWidth > 0) {
-          const logoHeight = 84;
-          const logoWidth = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * logoHeight);
-          const boxPadX = 18;
-          const boxPadY = 12;
-          const boxX = padX;
-          const boxY = 116;
-
-          ctx.strokeStyle = "rgba(241, 241, 241, 0.75)";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(boxX, boxY, logoWidth + boxPadX * 2, logoHeight + boxPadY * 2);
-          ctx.drawImage(logoImg, boxX + boxPadX, boxY + boxPadY, logoWidth, logoHeight);
-        }
+        // Header eyebrow
+        ctx.fillStyle = "#b6b6b6";
+        ctx.font = '700 26px "Space Grotesk", sans-serif';
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(".TYPOMO  —  A LIVING POEM", padX, 175);
 
         // Group words into lines honoring explicit line breaks (nl) and wrapping overflow
         const lines = [];
@@ -222,12 +251,14 @@
         let currentLineWidth = 0;
 
         for (const item of words) {
+          const spec = resolveFontSpec(item.font, item.weight, item.slant);
           const pxSize = Math.round(item.size * 1.65);
-          const italic = item.slant < -3 ? "italic" : "normal";
-          ctx.font = `${italic} ${Math.round(item.weight)} ${pxSize}px "${item.font}", serif`;
+          canvas.style.fontVariationSettings = variationSettingsFor(item, spec.weight);
+          ctx.font = `${spec.italic} ${spec.weight} ${pxSize}px "${spec.family}", ${spec.fallback}`;
           const rawW = ctx.measureText(item.text).width;
           const trackingPx = Math.max(0, item.tracking) * pxSize * Math.max(0, item.text.length - 1);
-          const scaledW = (rawW + trackingPx) * Math.max(0.75, item.scaleX);
+          const effectiveScaleX = item.scaleX * (item.width ? item.width / 100 : 1);
+          const scaledW = (rawW + trackingPx) * Math.max(0.75, effectiveScaleX);
           const gap = Math.round(pxSize * 0.36);
 
           if ((item.nl && currentLine.length > 0) || (currentLine.length > 0 && currentLineWidth + gap + scaledW > maxW)) {
@@ -236,7 +267,7 @@
             currentLineWidth = 0;
           }
 
-          currentLine.push({ ...item, pxSize, italic, rawW, trackingPx, scaledW, gap });
+          currentLine.push({ ...item, spec, pxSize, rawW, trackingPx, scaledW, gap, effectiveScaleX });
           currentLineWidth += (currentLine.length > 1 ? gap : 0) + scaledW;
         }
         if (currentLine.length > 0) lines.push(currentLine);
@@ -257,7 +288,8 @@
             const gap = Math.round(w.gap * fitScale);
 
             ctx.save();
-            ctx.font = `${w.italic} ${Math.round(w.weight)} ${fontSize}px "${w.font}", serif`;
+            canvas.style.fontVariationSettings = variationSettingsFor(w, w.spec.weight);
+            ctx.font = `${w.spec.italic} ${w.spec.weight} ${fontSize}px "${w.spec.family}", ${w.spec.fallback}`;
             if ("letterSpacing" in ctx) {
               ctx.letterSpacing = `${w.tracking}em`;
             }
@@ -267,7 +299,7 @@
             ctx.translate(centerX, centerY);
             if (w.rotation) ctx.rotate((w.rotation * Math.PI) / 180);
             if (w.skew) ctx.transform(1, 0, Math.tan((w.skew * Math.PI) / 180), 1, 0, 0);
-            ctx.scale(w.scaleX, w.scaleY);
+            ctx.scale(w.effectiveScaleX, w.scaleY);
 
             ctx.fillStyle = "#f1f1f1";
             ctx.textAlign = "center";
@@ -294,9 +326,8 @@
           month: "short",
           day: "numeric"
         });
-        if (sharedFont) {
-          ctx.fillText(`Typeface: ${sharedFont}`, padX, H - 135);
-        }
+        const footerLeft = sharedFont ? `Typeface: ${sharedFont}` : "Variable & Expressive Typography";
+        ctx.fillText(footerLeft, padX, H - 135);
         ctx.textAlign = "right";
         ctx.fillText(dateLabel, W - padX, H - 135);
 
